@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Simulator Gerhana V.Final - Clean Layout</title>
+    <style>
+        :root {
+            --space-bg: #020408;
+            --sun-yellow: #ffdb13;
+            --cardboard-brown: #5d4037;
+        }
+
+        body {
+            margin: 0;
+            background-color: var(--space-bg);
+            color: white;
+            font-family: 'Segoe UI', Tahoma, sans-serif;
+            overflow: hidden;
+            display: flex;
+            height: 100vh;
+        }
+
+        .stars {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(circle, #ffffff 1px, transparent 1px);
+            background-size: 80px 80px;
+            opacity: 0.15;
+            z-index: 1;
+        }
+
+        /* --- LAYOUT UTAMA --- */
+        .main-stage {
+            flex: 1;
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 2;
+        }
+
+        /* --- PANEL KONTROL (POJOK KANAN ATAS) --- */
+        .controls-panel {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(15px);
+            padding: 20px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            z-index: 100; /* Paling atas agar tidak tertutup */
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            margin-bottom: 8px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: 0.3s;
+        }
+        .btn-m { background: var(--sun-yellow); color: #000; }
+        .btn-b { background: #e74c3c; color: #fff; }
+        .btn:hover { opacity: 0.8; transform: scale(1.02); }
+
+        .desc-box {
+            font-size: 13px;
+            line-height: 1.5;
+            color: #ddd;
+            margin-top: 10px;
+            background: rgba(0,0,0,0.3);
+            padding: 10px;
+            border-radius: 5px;
+        }
+
+        /* --- SENTER & CAHAYA --- */
+        .flashlight {
+            position: absolute;
+            left: 40px;
+            display: flex;
+            align-items: center;
+            z-index: 10;
+        }
+        .fl-body { width: 90px; height: 45px; background: #222; border-radius: 4px; }
+        .fl-head { width: 35px; height: 70px; background: #333; border-radius: 5px; margin-left: -5px; }
+        .fl-beam {
+            position: absolute;
+            left: 120px;
+            width: 1200px;
+            height: 450px;
+            background: linear-gradient(90deg, rgba(255, 219, 19, 0.25) 0%, transparent 70%);
+            clip-path: polygon(0 45%, 100% 0, 100% 100%, 0 55%);
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        /* --- PLANET & MEKANISME --- */
+        .planet { position: absolute; border-radius: 50%; opacity: 0.6; z-index: 3; }
+        .jupiter { width: 80px; height: 80px; background: #d35400; bottom: 10%; left: 10%; }
+        .saturn { width: 60px; height: 60px; background: #f39c12; top: 15%; left: 30%; }
+
+        .rel-karton {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            border: 8px solid var(--cardboard-brown);
+            border-radius: 50%;
+            opacity: 0.5;
+            z-index: 4;
+        }
+
+        .earth {
+            width: 110px; height: 110px;
+            background: radial-gradient(circle at 30% 30%, #4facfe, #0061ff);
+            border-radius: 50%;
+            z-index: 20; /* Bumi di bawah Bulan */
+            box-shadow: -15px 0 30px rgba(0,0,0,0.8) inset;
+        }
+
+        .moon-system {
+            position: absolute;
+            width: 420px;
+            height: 420px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 1s ease-in-out;
+            z-index: 30; /* Bulan harus di atas segalanya */
+        }
+
+        .moon-unit {
+            position: absolute;
+            top: -25px; /* Pas di atas rel */
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .moon {
+            width: 45px; height: 45px;
+            background: radial-gradient(circle at 30% 30%, #ecf0f1, #7f8c8d);
+            border-radius: 50%;
+            box-shadow: -5px 0 10px rgba(0,0,0,0.5) inset;
+            border: 1px solid rgba(255,255,255,0.3);
+        }
+
+        .stik-kayu {
+            width: 8px; height: 170px;
+            background: #795548;
+            border-radius: 4px;
+        }
+
+    </style>
+</head>
+<body>
+
+<div class="stars"></div>
+
+<div class="controls-panel">
+    <h3 style="margin: 0 0 10px 0; font-size: 16px; color: var(--sun-yellow);">KONTROL SIMULATOR</h3>
+    <button class="btn btn-m" onclick="setEclipse('matahari')">MODE: GERHANA MATAHARI</button>
+    <button class="btn btn-b" onclick="setEclipse('bulan')">MODE: GERHANA BULAN</button>
+    
+    <div class="desc-box" id="info">
+        Klik tombol untuk menggerakkan stik bulan secara manual di atas rel karton.
+    </div>
+</div>
+
+<div class="main-stage">
+    <!-- Senter -->
+    <div class="flashlight">
+        <div class="fl-body"></div>
+        <div class="fl-head"></div>
+        <div class="fl-beam"></div>
+    </div>
+
+    <!-- Planet Dekorasi -->
+    <div class="planet jupiter"></div>
+    <div class="planet saturn"></div>
+
+    <!-- Mekanisme Utama -->
+    <div class="rel-karton"></div>
+    <div class="earth"></div>
+
+    <!-- Sistem Bulan (Layer Paling Atas) -->
+    <div class="moon-system" id="orbitSystem">
+        <div class="moon-unit">
+            <div class="moon"></div>
+            <div class="stik-kayu"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const orbit = document.getElementById('orbitSystem');
+    const info = document.getElementById('info');
+
+    function setEclipse(type) {
+        if (type === 'matahari') {
+            // Putar ke kiri (ke arah senter)
+            orbit.style.transform = 'rotate(-90deg)';
+            info.innerHTML = "<strong>GERHANA MATAHARI:</strong> Bulan tepat berada di antara Senter dan Bumi. Cahaya senter terhalang Bulan, menciptakan bayangan di Bumi.";
+        } else {
+            // Putar ke kanan (menjauhi senter)
+            orbit.style.transform = 'rotate(90deg)';
+            info.innerHTML = "<strong>GERHANA BULAN:</strong> Bumi berada di tengah, menghalangi cahaya senter menuju Bulan. Bulan masuk ke area gelap (umbra).";
+        }
+    }
+</script>
+
+</body>
+</html>
